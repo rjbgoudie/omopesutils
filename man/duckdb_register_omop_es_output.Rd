@@ -9,7 +9,8 @@ duckdb_register_omop_es_output(
   extract_path,
   omop_es_path,
   schema_public = "dbo",
-  schema_private = "priv"
+  schema_private = "priv",
+  create_missing_tables = FALSE
 )
 }
 \arguments{
@@ -24,11 +25,15 @@ in the \code{extract_path} already)}
 \item{schema_public}{Name of schema into which public OMOP data goes}
 
 \item{schema_private}{Name of schema into which private OMOP data goes}
+
+\item{create_missing_tables}{Whether to create an empty table for every
+OMOP CDM table the extract does not provide, so that tools requiring the
+full CDM can query them}
 }
 \value{
 Called for its side effect of registering views on \code{con}. The
-return value is that of the final \code{\link[=duckdb_register_parquet_dir]{duckdb_register_parquet_dir()}} call and
-should not be relied upon.
+return value is whatever the last step happened to produce, and should
+not be relied upon.
 }
 \description{
 Registers a single OMOP-ES extract in a duckdb database, so that it can be
@@ -72,6 +77,14 @@ subdirectory of \code{omop_es_path}.
 Both schemas are created if they do not already exist, but existing
 contents are left alone. Registering two extracts into the same connection
 under different schema names is how \code{\link[=omop_es_diff_viewer]{omop_es_diff_viewer()}} compares them.
+
+An extract contains only the tables the pipeline produced, which is rarely
+every table in the CDM. Some OMOP tools require all of them to exist, so
+\code{create_missing_tables = TRUE} adds an empty table, with the columns and
+types from \code{\link[=omop_metadata_field_level]{omop_metadata_field_level()}}, for each one that is missing. See
+\code{\link[=duckdb_create_missing_omop_tables]{duckdb_create_missing_omop_tables()}}. This happens after everything else
+has been registered, so a table the extract did provide is never displaced
+by an empty one.
 }
 \examples{
 \dontrun{
@@ -90,9 +103,13 @@ OMOP-ES checkout, and \code{\link[=duckdb_register_omop_vocabs]{duckdb_register_
 their own when there is no extract to register beside them.
 
 Other OMOP-ES database registration:
+\code{\link[=duckdb_create_missing_omop_tables]{duckdb_create_missing_omop_tables()}},
 \code{\link[=duckdb_register_omop_es_datalake]{duckdb_register_omop_es_datalake()}},
 \code{\link[=duckdb_register_omop_es_single_batch]{duckdb_register_omop_es_single_batch()}},
 \code{\link[=duckdb_register_omop_vocabs]{duckdb_register_omop_vocabs()}},
-\code{\link[=duckdb_register_parquet_dir]{duckdb_register_parquet_dir()}}
+\code{\link[=duckdb_register_parquet_dir]{duckdb_register_parquet_dir()}},
+\code{\link[=omop_duckdb_type]{omop_duckdb_type()}},
+\code{\link[=omop_missing_tables]{omop_missing_tables()}},
+\code{\link[=omop_table_column_sql]{omop_table_column_sql()}}
 }
 \concept{OMOP-ES database registration}
