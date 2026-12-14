@@ -53,7 +53,8 @@ becomes a duckdb view over the files on disk.</p>
 <span>  <span class="va">extract_path</span>,</span>
 <span>  <span class="va">omop_es_path</span>,</span>
 <span>  schema_public <span class="op">=</span> <span class="st">"dbo"</span>,</span>
-<span>  schema_private <span class="op">=</span> <span class="st">"priv"</span></span>
+<span>  schema_private <span class="op">=</span> <span class="st">"priv"</span>,</span>
+<span>  create_missing_tables <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -82,12 +83,18 @@ in the <code>extract_path</code> already)</p></dd>
 <dt id="arg-schema-private">schema_private<a class="anchor" aria-label="anchor" href="#arg-schema-private"></a></dt>
 <dd><p>Name of schema into which private OMOP data goes</p></dd>
 
+
+<dt id="arg-create-missing-tables">create_missing_tables<a class="anchor" aria-label="anchor" href="#arg-create-missing-tables"></a></dt>
+<dd><p>Whether to create an empty table for every
+OMOP CDM table the extract does not provide, so that tools requiring the
+full CDM can query them</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Called for its side effect of registering views on <code>con</code>. The
-return value is that of the final <code><a href="duckdb_register_parquet_dir.html">duckdb_register_parquet_dir()</a></code> call and
-should not be relied upon.</p>
+return value is whatever the last step happened to produce, and should
+not be relied upon.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -118,6 +125,13 @@ subdirectory of <code>omop_es_path</code>.</p>
 <p>Both schemas are created if they do not already exist, but existing
 contents are left alone. Registering two extracts into the same connection
 under different schema names is how <code><a href="omop_es_diff_viewer.html">omop_es_diff_viewer()</a></code> compares them.</p>
+<p>An extract contains only the tables the pipeline produced, which is rarely
+every table in the CDM. Some OMOP tools require all of them to exist, so
+<code>create_missing_tables = TRUE</code> adds an empty table, with the columns and
+types from <code><a href="omop_metadata_field_level.html">omop_metadata_field_level()</a></code>, for each one that is missing. See
+<code><a href="duckdb_create_missing_omop_tables.html">duckdb_create_missing_omop_tables()</a></code>. This happens after everything else
+has been registered, so a table the extract did provide is never displaced
+by an empty one.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -125,10 +139,14 @@ under different schema names is how <code><a href="omop_es_diff_viewer.html">omo
 OMOP-ES checkout, and <code><a href="duckdb_register_omop_vocabs.html">duckdb_register_omop_vocabs()</a></code> to register those on
 their own when there is no extract to register beside them.</p>
 <p>Other OMOP-ES database registration:
+<code><a href="duckdb_create_missing_omop_tables.html">duckdb_create_missing_omop_tables()</a></code>,
 <code><a href="duckdb_register_omop_es_datalake.html">duckdb_register_omop_es_datalake()</a></code>,
 <code><a href="duckdb_register_omop_es_single_batch.html">duckdb_register_omop_es_single_batch()</a></code>,
 <code><a href="duckdb_register_omop_vocabs.html">duckdb_register_omop_vocabs()</a></code>,
-<code><a href="duckdb_register_parquet_dir.html">duckdb_register_parquet_dir()</a></code></p></div>
+<code><a href="duckdb_register_parquet_dir.html">duckdb_register_parquet_dir()</a></code>,
+<code><a href="omop_duckdb_type.html">omop_duckdb_type()</a></code>,
+<code><a href="omop_missing_tables.html">omop_missing_tables()</a></code>,
+<code><a href="omop_table_column_sql.html">omop_table_column_sql()</a></code></p></div>
     </div>
 
     <div class="section level2">

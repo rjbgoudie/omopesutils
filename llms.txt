@@ -139,6 +139,8 @@ queried with dplyr and dbplyr without copying any data.
   : Register OMOP-ES output as duckdb views
 - [`duckdb_register_omop_es_datalake()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_omop_es_datalake.md)
   : Register a data-lake directory of parquet files as duckdb views
+- [`duckdb_create_missing_omop_tables()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_create_missing_omop_tables.md)
+  : Create empty tables for any missing OMOP tables
 - [`dbListOmopTables()`](https://rjbgoudie.github.io/omopesutils/reference/dbListOmopTables.md)
   : List the OMOP tables in a schema
 

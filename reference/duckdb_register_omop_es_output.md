@@ -12,7 +12,8 @@ duckdb_register_omop_es_output(
   extract_path,
   omop_es_path,
   schema_public = "dbo",
-  schema_private = "priv"
+  schema_private = "priv",
+  create_missing_tables = FALSE
 )
 ```
 
@@ -40,12 +41,16 @@ duckdb_register_omop_es_output(
 
   Name of schema into which private OMOP data goes
 
+- create_missing_tables:
+
+  Whether to create an empty table for every OMOP CDM table the extract
+  does not provide, so that tools requiring the full CDM can query them
+
 ## Value
 
 Called for its side effect of registering views on `con`. The return
-value is that of the final
-[`duckdb_register_parquet_dir()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_parquet_dir.md)
-call and should not be relied upon.
+value is whatever the last step happened to produce, and should not be
+relied upon.
 
 ## Details
 
@@ -91,6 +96,16 @@ connection under different schema names is how
 [`omop_es_diff_viewer()`](https://rjbgoudie.github.io/omopesutils/reference/omop_es_diff_viewer.md)
 compares them.
 
+An extract contains only the tables the pipeline produced, which is
+rarely every table in the CDM. Some OMOP tools require all of them to
+exist, so `create_missing_tables = TRUE` adds an empty table, with the
+columns and types from
+[`omop_metadata_field_level()`](https://rjbgoudie.github.io/omopesutils/reference/omop_metadata_field_level.md),
+for each one that is missing. See
+[`duckdb_create_missing_omop_tables()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_create_missing_omop_tables.md).
+This happens after everything else has been registered, so a table the
+extract did provide is never displaced by an empty one.
+
 ## See also
 
 [`omop_vocab_download()`](https://rjbgoudie.github.io/omopesutils/reference/omop_vocab_download.md)
@@ -100,10 +115,14 @@ to register those on their own when there is no extract to register
 beside them.
 
 Other OMOP-ES database registration:
+[`duckdb_create_missing_omop_tables()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_create_missing_omop_tables.md),
 [`duckdb_register_omop_es_datalake()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_omop_es_datalake.md),
 [`duckdb_register_omop_es_single_batch()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_omop_es_single_batch.md),
 [`duckdb_register_omop_vocabs()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_omop_vocabs.md),
-[`duckdb_register_parquet_dir()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_parquet_dir.md)
+[`duckdb_register_parquet_dir()`](https://rjbgoudie.github.io/omopesutils/reference/duckdb_register_parquet_dir.md),
+[`omop_duckdb_type()`](https://rjbgoudie.github.io/omopesutils/reference/omop_duckdb_type.md),
+[`omop_missing_tables()`](https://rjbgoudie.github.io/omopesutils/reference/omop_missing_tables.md),
+[`omop_table_column_sql()`](https://rjbgoudie.github.io/omopesutils/reference/omop_table_column_sql.md)
 
 ## Examples
 
