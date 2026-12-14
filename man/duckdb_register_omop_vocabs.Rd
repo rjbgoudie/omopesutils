@@ -52,9 +52,13 @@ dplyr::tbl(db, DBI::Id(schema = "dbo", table = "concept"))
 \code{omop_es_path}.
 
 Other OMOP-ES database registration:
+\code{\link[=duckdb_create_missing_omop_tables]{duckdb_create_missing_omop_tables()}},
 \code{\link[=duckdb_register_omop_es_datalake]{duckdb_register_omop_es_datalake()}},
 \code{\link[=duckdb_register_omop_es_output]{duckdb_register_omop_es_output()}},
 \code{\link[=duckdb_register_omop_es_single_batch]{duckdb_register_omop_es_single_batch()}},
-\code{\link[=duckdb_register_parquet_dir]{duckdb_register_parquet_dir()}}
+\code{\link[=duckdb_register_parquet_dir]{duckdb_register_parquet_dir()}},
+\code{\link[=omop_duckdb_type]{omop_duckdb_type()}},
+\code{\link[=omop_missing_tables]{omop_missing_tables()}},
+\code{\link[=omop_table_column_sql]{omop_table_column_sql()}}
 }
 \concept{OMOP-ES database registration}

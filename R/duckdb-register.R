@@ -41,6 +41,14 @@
 #' contents are left alone. Registering two extracts into the same connection
 #' under different schema names is how [omop_es_diff_viewer()] compares them.
 #'
+#' An extract contains only the tables the pipeline produced, which is rarely
+#' every table in the CDM. Some OMOP tools require all of them to exist, so
+#' `create_missing_tables = TRUE` adds an empty table, with the columns and
+#' types from [omop_metadata_field_level()], for each one that is missing. See
+#' [duckdb_create_missing_omop_tables()]. This happens after everything else
+#' has been registered, so a table the extract did provide is never displaced
+#' by an empty one.
+#'
 #' @param con A database connection
 #' @param extract_path Path to folder containing OMOP-ES extract
 #' @param omop_es_path Path to OMOP-ES directory, which is used for registering
@@ -48,9 +56,12 @@
 #'   in the `extract_path` already)
 #' @param schema_public Name of schema into which public OMOP data goes
 #' @param schema_private Name of schema into which private OMOP data goes
+#' @param create_missing_tables Whether to create an empty table for every
+#'   OMOP CDM table the extract does not provide, so that tools requiring the
+#'   full CDM can query them
 #' @returns Called for its side effect of registering views on `con`. The
-#'   return value is that of the final [duckdb_register_parquet_dir()] call and
-#'   should not be relied upon.
+#'   return value is whatever the last step happened to produce, and should
+#'   not be relied upon.
 #' @family OMOP-ES database registration
 #' @seealso [omop_vocab_download()] to obtain the vocabulary tables without an
 #'   OMOP-ES checkout, and [duckdb_register_omop_vocabs()] to register those on
@@ -75,7 +86,8 @@ duckdb_register_omop_es_output <- function(
   extract_path,
   omop_es_path,
   schema_public = "dbo",
-  schema_private = "priv"
+  schema_private = "priv",
+  create_missing_tables = FALSE
 ) {
   prog <- cli::cli_progress_step(
     "Creating schemas '{schema_public}' and '{schema_private}'"
@@ -136,6 +148,12 @@ duckdb_register_omop_es_output <- function(
       folder_path = fs::path(omop_es_path, "omop_metadata", "vocabs"),
       schema = schema_public
     )
+  }
+
+  # Last, so that anything the extract or the vocabulary provided is already
+  # registered and is left alone rather than shadowed by an empty table.
+  if (create_missing_tables) {
+    duckdb_create_missing_omop_tables(con, schema = schema_public)
   }
 }
 
